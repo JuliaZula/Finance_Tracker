@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Personal Finance Tracker</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #2563eb;
+        }
+
+        input, select, button {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #e5e7eb;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Personal Finance Tracker</h1>
+
+    <div class="card">
+        <h2>Categories</h2>
+
+        <input type="text" id="categoryName" placeholder="Category name">
+
+        <select id="categoryType">
+            <option value="INCOME">INCOME</option>
+            <option value="EXPENSE">EXPENSE</option>
+        </select>
+
+        <button onclick="addCategory()">Add Category</button>
+        <button onclick="loadCategories()">Refresh</button>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Type</th>
+            </tr>
+            </thead>
+            <tbody id="categoriesTable"></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Users</h2>
+
+        <input type="text" id="userName" placeholder="Name">
+        <input type="email" id="userEmail" placeholder="Email">
+        <input type="password" id="userPassword" placeholder="Password">
+
+        <button onclick="addUser()">Add User</button>
+        <button onclick="loadUsers()">Refresh</button>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+            </tr>
+            </thead>
+            <tbody id="usersTable"></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Transactions</h2>
+
+        <input type="number" id="transactionUserId" placeholder="User ID">
+        <input type="number" id="transactionCategoryId" placeholder="Category ID">
+
+        <select id="transactionType">
+            <option value="INCOME">INCOME</option>
+            <option value="EXPENSE">EXPENSE</option>
+        </select>
+
+        <input type="number" id="transactionAmount" placeholder="Amount">
+        <input type="text" id="transactionDescription" placeholder="Description">
+        <input type="date" id="transactionDate">
+
+        <button onclick="addTransaction()">Add Transaction</button>
+        <button onclick="loadTransactions()">Refresh</button>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>User ID</th>
+                <th>Category ID</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Description</th>
+                <th>Date</th>
+            </tr>
+            </thead>
+            <tbody id="transactionsTable"></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Goals</h2>
+
+        <input type="number" id="goalUserId" placeholder="User ID">
+        <input type="text" id="goalTitle" placeholder="Goal title">
+        <input type="number" id="goalTargetAmount" placeholder="Target amount">
+        <input type="number" id="goalCurrentAmount" placeholder="Current amount">
+
+        <button onclick="addGoal()">Add Goal</button>
+        <button onclick="loadGoals()">Refresh</button>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>User ID</th>
+                <th>Title</th>
+                <th>Target</th>
+                <th>Current</th>
+            </tr>
+            </thead>
+            <tbody id="goalsTable"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    const API_URL = "http://localhost:8080";
+
+    async function loadCategories() {
+        const response = await fetch(API_URL + "/categories");
+        const categories = await response.json();
+
+        const table = document.getElementById("categoriesTable");
+        table.innerHTML = "";
+
+        categories.forEach(category => {
+            table.innerHTML += `
+                <tr>
+                    <td>${category.id}</td>
+                    <td>${category.name}</td>
+                    <td>${category.type}</td>
+                </tr>
+            `;
+        });
+    }
+
+    async function addCategory() {
+        const category = {
+            name: document.getElementById("categoryName").value,
+            type: document.getElementById("categoryType").value
+        };
+
+        await fetch(API_URL + "/categories", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(category)
+        });
+
+        loadCategories();
+    }
+
+    async function loadUsers() {
+        const response = await fetch(API_URL + "/users");
+        const users = await response.json();
+
+        const table = document.getElementById("usersTable");
+        table.innerHTML = "";
+
+        users.forEach(user => {
+            table.innerHTML += `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                </tr>
+            `;
+        });
+    }
+
+    async function addUser() {
+        const user = {
+            name: document.getElementById("userName").value,
+            email: document.getElementById("userEmail").value,
+            password: document.getElementById("userPassword").value
+        };
+
+        await fetch(API_URL + "/users", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(user)
+        });
+
+        loadUsers();
+    }
+
+    async function loadTransactions() {
+        const response = await fetch(API_URL + "/transactions");
+        const transactions = await response.json();
+
+        const table = document.getElementById("transactionsTable");
+        table.innerHTML = "";
+
+        transactions.forEach(transaction => {
+            table.innerHTML += `
+                <tr>
+                    <td>${transaction.id}</td>
+                    <td>${transaction.userId}</td>
+                    <td>${transaction.categoryId}</td>
+                    <td>${transaction.type}</td>
+                    <td>${transaction.amount}</td>
+                    <td>${transaction.description}</td>
+                    <td>${transaction.date}</td>
+                </tr>
+            `;
+        });
+    }
+
+    async function addTransaction() {
+        const transaction = {
+            userId: document.getElementById("transactionUserId").value,
+            categoryId: document.getElementById("transactionCategoryId").value,
+            type: document.getElementById("transactionType").value,
+            amount: document.getElementById("transactionAmount").value,
+            description: document.getElementById("transactionDescription").value,
+            date: document.getElementById("transactionDate").value
+        };
+
+        await fetch(API_URL + "/transactions", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(transaction)
+        });
+
+        loadTransactions();
+    }
+
+    async function loadGoals() {
+        const response = await fetch(API_URL + "/goals");
+        const goals = await response.json();
+
+        const table = document.getElementById("goalsTable");
+        table.innerHTML = "";
+
+        goals.forEach(goal => {
+            table.innerHTML += `
+                <tr>
+                    <td>${goal.id}</td>
+                    <td>${goal.userId}</td>
+                    <td>${goal.title}</td>
+                    <td>${goal.targetAmount}</td>
+                    <td>${goal.currentAmount}</td>
+                </tr>
+            `;
+        });
+    }
+
+    async function addGoal() {
+        const goal = {
+            userId: document.getElementById("goalUserId").value,
+            title: document.getElementById("goalTitle").value,
+            targetAmount: document.getElementById("goalTargetAmount").value,
+            currentAmount: document.getElementById("goalCurrentAmount").value
+        };
+
+        await fetch(API_URL + "/goals", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(goal)
+        });
+
+        loadGoals();
+    }
+
+    loadCategories();
+    loadUsers();
+    loadTransactions();
+    loadGoals();
+</script>
+
+</body>
+</html>

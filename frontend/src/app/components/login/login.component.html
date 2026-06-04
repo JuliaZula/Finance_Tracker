@@ -1,0 +1,46 @@
+<main class="login-page">
+  <section class="login-panel glass-card">
+    <div class="brand-mark">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="1" x2="12" y2="23"></line>
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+      </svg>
+    </div>
+
+    <div class="login-copy">
+      <p class="eyebrow">FinanceTracker</p>
+      <h1>{{ mode === 'login' ? 'Sign in' : 'Create account' }}</h1>
+      <p class="subtitle">
+        {{ mode === 'login' ? 'Access your dashboard and manage your finances.' : 'Register to start tracking income, expenses, and goals.' }}
+      </p>
+    </div>
+
+    <div class="mode-toggle">
+      <button type="button" class="mode-btn" [class.active]="mode === 'login'" (click)="switchMode('login')">Login</button>
+      <button type="button" class="mode-btn" [class.active]="mode === 'register'" (click)="switchMode('register')">Register</button>
+    </div>
+
+    <form class="login-form" (ngSubmit)="submit()">
+      <div class="form-group" *ngIf="mode === 'register'">
+        <label class="form-label" for="auth-name">Name</label>
+        <input id="auth-name" type="text" class="form-input" [(ngModel)]="name" name="name" placeholder="Your name" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="auth-email">Email</label>
+        <input id="auth-email" type="email" class="form-input" [(ngModel)]="email" name="email" placeholder="you@example.com" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="auth-password">Password</label>
+        <input id="auth-password" type="password" class="form-input" [(ngModel)]="password" name="password" placeholder="At least 5 characters with a number" />
+      </div>
+
+      <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+      <button type="submit" class="btn btn-primary submit-btn" [disabled]="loading">
+        {{ loading ? 'Please wait...' : (mode === 'login' ? 'Sign in' : 'Create account') }}
+      </button>
+    </form>
+  </section>
+</main>

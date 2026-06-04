@@ -1,0 +1,336 @@
+<div class="transactions-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-title-group">
+      <h1>Transactions</h1>
+      <p class="page-subtitle">Manage your income and expenses</p>
+    </div>
+    <button class="btn btn-primary" (click)="openAddModal()" id="btn-add-transaction">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Add Transaction
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card income-card">
+      <div class="summary-icon income-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+          <polyline points="17 6 23 6 23 12"></polyline>
+        </svg>
+      </div>
+      <div class="summary-info">
+        <span class="summary-label">Income</span>
+        <span class="summary-value income-value">{{ formatAmount(totalIncome) }}</span>
+      </div>
+    </div>
+    <div class="summary-card expense-card">
+      <div class="summary-icon expense-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+          <polyline points="17 18 23 18 23 12"></polyline>
+        </svg>
+      </div>
+      <div class="summary-info">
+        <span class="summary-label">Expenses</span>
+        <span class="summary-value expense-value">{{ formatAmount(totalExpense) }}</span>
+      </div>
+    </div>
+    <div class="summary-card balance-card">
+      <div class="summary-icon balance-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"></line>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+      </div>
+      <div class="summary-info">
+        <span class="summary-label">Balance</span>
+        <span class="summary-value" [class.income-value]="balance >= 0" [class.expense-value]="balance < 0">
+          {{ formatAmount(balance) }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <div class="glass-card filter-section">
+    <div class="search-bar">
+      <div class="search-input-wrapper">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          class="form-input search-input"
+          placeholder="Search by description..."
+          [(ngModel)]="filters.search"
+          (ngModelChange)="applyFilters()"
+          id="search-transactions"
+        />
+      </div>
+      <button class="btn btn-secondary" (click)="toggleFilters()" id="btn-toggle-filters"
+              [class.active-filter-btn]="hasActiveFilters">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+        </svg>
+        Filters
+        <span class="filter-dot" *ngIf="hasActiveFilters"></span>
+      </button>
+      <button class="btn btn-ghost" *ngIf="hasActiveFilters" (click)="clearFilters()" id="btn-clear-filters">
+        Clear all
+      </button>
+    </div>
+
+    <div class="advanced-filters" *ngIf="showFilters">
+      <div class="filter-heading">
+        <h2>Advanced Filters</h2>
+        <p>Multi-criteria search</p>
+      </div>
+
+      <div class="filter-panel-grid">
+        <div class="form-group">
+          <label class="form-label">Period</label>
+          <select class="form-select filter-control" [(ngModel)]="filters.period" (ngModelChange)="applyPeriodPreset()" id="filter-period">
+            <option value="">Any period</option>
+            <option value="this-month">This month</option>
+            <option value="last-month">Last month</option>
+            <option value="last-30-days">Last 30 days</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-select filter-control" [(ngModel)]="filters.categoryId" id="filter-category">
+            <option value="">All categories</option>
+            <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Minimum amount</label>
+          <input type="number" class="form-input filter-control" placeholder="e.g. 50 €" [(ngModel)]="filters.amountMin" id="filter-amount-min" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Maximum amount</label>
+          <input type="number" class="form-input filter-control" placeholder="e.g. 500 €" [(ngModel)]="filters.amountMax" id="filter-amount-max" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-select filter-control" [(ngModel)]="filters.type" id="filter-type">
+            <option value="">Income and expenses</option>
+            <option value="INCOME">Income only</option>
+            <option value="EXPENSE">Expenses only</option>
+          </select>
+        </div>
+
+        <div class="date-range">
+          <div class="form-group">
+            <label class="form-label">From</label>
+            <input type="date" class="form-input filter-control" [(ngModel)]="filters.dateFrom" id="filter-date-from" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">To</label>
+            <input type="date" class="form-input filter-control" [(ngModel)]="filters.dateTo" id="filter-date-to" />
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn btn-primary apply-filter-btn" (click)="applyFilters()" id="btn-apply-filters">Apply filters</button>
+        <button class="btn btn-secondary" (click)="clearFilters()" id="btn-reset-filters">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transaction Table -->
+  <div class="glass-card table-card" *ngIf="!loading && filteredTransactions.length > 0">
+    <div class="table-header">
+      <span class="result-count">{{ filteredTransactions.length }} transaction{{ filteredTransactions.length !== 1 ? 's' : '' }}</span>
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table" id="transactions-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Type</th>
+            <th>Recurring</th>
+            <th class="text-right">Amount</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let t of filteredTransactions; let i = index" class="table-row-animate" [style.animation-delay]="(i * 30) + 'ms'">
+            <td class="date-cell">{{ formatDate(t.date) }}</td>
+            <td class="description-cell">{{ t.description }}</td>
+            <td>
+              <span class="badge badge-category">{{ getCategoryName(t.categoryId) }}</span>
+            </td>
+            <td>
+              <span class="badge" [class.badge-income]="t.type === 'INCOME'" [class.badge-expense]="t.type === 'EXPENSE'">
+                {{ t.type }}
+              </span>
+            </td>
+            <td>
+              <span class="badge badge-recurring" *ngIf="t.recurring">{{ t.recurrenceFrequency }}</span>
+              <span class="text-muted" *ngIf="!t.recurring">—</span>
+            </td>
+            <td class="text-right" [class.amount-income]="t.type === 'INCOME'" [class.amount-expense]="t.type === 'EXPENSE'">
+              {{ t.type === 'INCOME' ? '+' : '-' }}{{ formatAmount(t.amount) }}
+            </td>
+            <td class="text-right actions-cell">
+              <button class="btn-icon" (click)="openEditModal(t)" title="Edit" id="btn-edit-{{t.id}}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+              </button>
+              <button class="btn-icon danger" (click)="confirmDelete(t)" title="Delete" id="btn-delete-{{t.id}}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="glass-card empty-state" *ngIf="loading">
+    <div class="empty-state-icon">...</div>
+    <h3>Loading transactions</h3>
+    <p>Fetching your latest finance data.</p>
+  </div>
+
+  <div class="glass-card empty-state" *ngIf="!loading && filteredTransactions.length === 0">
+    <div class="empty-state-icon">📊</div>
+    <h3>No transactions found</h3>
+    <p *ngIf="hasActiveFilters">Try adjusting your filters to see more results.</p>
+    <p *ngIf="!hasActiveFilters">Click "Add Transaction" to get started.</p>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ isEditing ? 'Edit Transaction' : 'New Transaction' }}</h2>
+        <button class="btn-icon" (click)="closeModal()" id="btn-close-modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Type Selector -->
+        <div class="type-selector">
+          <button class="type-btn" [class.active]="currentTransaction.type === 'INCOME'"
+                  [class.income]="currentTransaction.type === 'INCOME'"
+                  (click)="currentTransaction.type = 'INCOME'" id="type-income">
+            Income
+          </button>
+          <button class="type-btn" [class.active]="currentTransaction.type === 'EXPENSE'"
+                  [class.expense]="currentTransaction.type === 'EXPENSE'"
+                  (click)="currentTransaction.type = 'EXPENSE'" id="type-expense">
+            Expense
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label class="form-label" for="txn-description">Description</label>
+            <input type="text" class="form-input" id="txn-description" placeholder="e.g. Monthly salary, Grocery shopping..."
+                   [(ngModel)]="currentTransaction.description" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="txn-amount">Amount (€)</label>
+            <input type="number" class="form-input" id="txn-amount" placeholder="0.00" min="0" step="0.01"
+                   [(ngModel)]="currentTransaction.amount" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="txn-date">Date</label>
+            <input type="date" class="form-input" id="txn-date"
+                   [(ngModel)]="currentTransaction.date" />
+          </div>
+
+          <div class="form-group full-width">
+            <label class="form-label" for="txn-category">Category</label>
+            <select class="form-select" id="txn-category" [(ngModel)]="currentTransaction.categoryId">
+              <option [value]="0" disabled>Select a category</option>
+              <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }} ({{ cat.type }})</option>
+            </select>
+          </div>
+
+          <div class="form-group full-width recurring-toggle">
+            <label class="recurring-label">
+              <input type="checkbox" [(ngModel)]="currentTransaction.recurring" name="recurring" (ngModelChange)="onRecurringToggle()" id="txn-recurring" />
+              Recurring transaction
+            </label>
+          </div>
+
+          <div class="form-group full-width" *ngIf="currentTransaction.recurring">
+            <label class="form-label" for="txn-frequency">Frequency</label>
+            <select class="form-select" id="txn-frequency" [(ngModel)]="currentTransaction.recurrenceFrequency" name="recurrenceFrequency">
+              <option *ngFor="let option of recurrenceOptions" [value]="option">{{ option }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+        <button class="btn btn-primary" (click)="saveTransaction()" id="btn-save-transaction">
+          {{ isEditing ? 'Update' : 'Add' }} Transaction
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" *ngIf="showDeleteConfirm" (click)="cancelDelete()">
+    <div class="modal-content delete-modal" (click)="$event.stopPropagation()">
+      <div class="delete-icon-wrapper">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="15" y1="9" x2="9" y2="15"></line>
+          <line x1="9" y1="9" x2="15" y2="15"></line>
+        </svg>
+      </div>
+      <h2>Delete Transaction</h2>
+      <p class="delete-message">Are you sure you want to delete <strong>"{{ transactionToDelete?.description }}"</strong>? This action cannot be undone.</p>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="cancelDelete()">Cancel</button>
+        <button class="btn btn-danger" (click)="deleteTransaction()" id="btn-confirm-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container">
+    <div *ngFor="let toast of toasts" class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'">
+      <svg *ngIf="toast.type === 'success'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <svg *ngIf="toast.type === 'error'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="15" y1="9" x2="9" y2="15"></line>
+        <line x1="9" y1="9" x2="15" y2="15"></line>
+      </svg>
+      {{ toast.message }}
+    </div>
+  </div>
+</div>

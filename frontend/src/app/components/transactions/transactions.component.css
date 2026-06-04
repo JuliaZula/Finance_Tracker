@@ -1,0 +1,396 @@
+/* ── Page Header ───────────────────────────────────────── */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.page-title-group h1 {
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+/* ── Summary Cards ────────────────────────────────────── */
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition-base), transform var(--transition-fast);
+}
+
+.summary-card:hover {
+  border-color: var(--border-medium);
+  transform: translateY(-2px);
+}
+
+.summary-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.income-icon {
+  background: var(--income-bg);
+  color: var(--income);
+}
+
+.expense-icon {
+  background: var(--expense-bg);
+  color: var(--expense);
+}
+
+.balance-icon {
+  background: var(--accent-teal-dim);
+  color: var(--accent-teal);
+}
+
+.summary-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.summary-label {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.summary-value {
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.income-value { color: var(--income); }
+.expense-value { color: var(--expense); }
+
+/* ── Filter Section ───────────────────────────────────── */
+.filter-section {
+  margin-bottom: 24px;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-input-wrapper {
+  flex: 1;
+  position: relative;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.search-input {
+  padding-left: 42px !important;
+}
+
+.active-filter-btn {
+  border-color: var(--accent-teal) !important;
+  color: var(--accent-teal) !important;
+}
+
+.filter-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent-teal);
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.advanced-filters {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-subtle);
+  animation: fadeInUp var(--transition-base) ease-out;
+}
+
+.filter-heading {
+  margin-bottom: 20px;
+}
+
+.filter-heading h2 {
+  font-size: 1.25rem;
+  margin-bottom: 4px;
+}
+
+.filter-heading p {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.filter-panel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.filter-control {
+  min-height: 54px;
+  border-radius: 14px;
+  font-size: 1rem;
+}
+
+.date-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.apply-filter-btn {
+  flex: 1;
+  min-height: 54px;
+  font-size: 0.9375rem;
+}
+
+/* ── Table Card ───────────────────────────────────────── */
+.table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.table-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.result-count {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.date-cell {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.description-cell {
+  font-weight: 500;
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions-cell {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.table-row-animate {
+  animation: fadeInUp var(--transition-base) ease-out both;
+}
+
+/* ── Modal Specifics ──────────────────────────────────── */
+.type-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.type-btn {
+  padding: 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  background: var(--bg-glass);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.type-btn:hover {
+  background: var(--bg-glass-hover);
+  color: var(--text-primary);
+}
+
+.type-btn.active.income {
+  background: var(--income-dim);
+  border-color: var(--income);
+  color: var(--income);
+}
+
+.type-btn.active.expense {
+  background: var(--expense-dim);
+  border-color: var(--expense);
+  color: var(--expense);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-grid .full-width {
+  grid-column: 1 / -1;
+}
+
+.recurring-toggle {
+  margin-top: 4px;
+}
+
+.recurring-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.badge-recurring {
+  background: var(--accent-purple-dim);
+  color: var(--accent-purple);
+  text-transform: capitalize;
+}
+
+.text-muted {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+/* ── Delete Modal ─────────────────────────────────────── */
+.delete-modal {
+  text-align: center;
+  max-width: 420px;
+}
+
+.delete-icon-wrapper {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--danger-dim);
+  color: var(--danger);
+  border-radius: var(--radius-full);
+  margin: 0 auto 20px;
+}
+
+.delete-message {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+.delete-modal .modal-footer {
+  justify-content: center;
+}
+
+/* ── Responsive ───────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .summary-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-bar {
+    flex-direction: column;
+  }
+
+  .search-input-wrapper {
+    width: 100%;
+  }
+
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid .full-width {
+    grid-column: 1;
+  }
+
+  /* Card view for mobile */
+  .data-table thead {
+    display: none;
+  }
+
+  .data-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 16px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .data-table tbody td {
+    padding: 0;
+    border: none;
+  }
+
+  .actions-cell {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}

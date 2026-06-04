@@ -1,0 +1,104 @@
+<div class="dashboard-page">
+  <div class="page-header">
+    <div class="page-title-group">
+      <h1>Dashboard</h1>
+      <p class="page-subtitle">Overview of income, spending, and savings progress</p>
+    </div>
+  </div>
+
+  <div class="glass-card empty-state" *ngIf="loading">
+    <div class="empty-state-icon">...</div>
+    <h3>Loading dashboard</h3>
+    <p>Fetching your latest transactions and goals.</p>
+  </div>
+
+  <ng-container *ngIf="!loading">
+  <div class="summary-cards">
+    <div class="summary-card">
+      <span class="summary-label">Income</span>
+      <strong class="summary-value income-value">{{ formatAmount(totalIncome) }}</strong>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Expenses</span>
+      <strong class="summary-value expense-value">{{ formatAmount(totalExpense) }}</strong>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Balance</span>
+      <strong class="summary-value" [class.income-value]="balance >= 0" [class.expense-value]="balance < 0">{{ formatAmount(balance) }}</strong>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Savings Rate</span>
+      <strong class="summary-value">{{ savingsRate | number:'1.0-0' }}%</strong>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <section class="glass-card chart-panel">
+      <div class="panel-header">
+        <h2>Monthly Spending</h2>
+        <span>Last 6 months</span>
+      </div>
+
+      <div class="bar-chart" *ngIf="monthlySummaries.length > 0">
+        <div class="month-group" *ngFor="let month of monthlySummaries">
+          <div class="bars">
+            <div class="bar income-bar" [style.height.px]="barHeight(month.income)" [title]="formatAmount(month.income)"></div>
+            <div class="bar expense-bar" [style.height.px]="barHeight(month.expense)" [title]="formatAmount(month.expense)"></div>
+          </div>
+          <span>{{ month.label }}</span>
+        </div>
+      </div>
+
+      <div class="empty-inline" *ngIf="monthlySummaries.length === 0">No transaction data yet.</div>
+    </section>
+
+    <section class="glass-card chart-panel">
+      <div class="panel-header">
+        <h2>Spending by Category</h2>
+        <span>{{ formatAmount(totalExpense) }}</span>
+      </div>
+
+      <div class="category-list" *ngIf="categorySpending.length > 0">
+        <div class="category-row" *ngFor="let item of categorySpending">
+          <div class="category-meta">
+            <span>{{ item.name }}</span>
+            <strong>{{ formatAmount(item.amount) }}</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill expense-fill" [style.width.%]="item.percent"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-inline" *ngIf="categorySpending.length === 0">No expenses recorded yet.</div>
+    </section>
+
+    <section class="glass-card chart-panel">
+      <div class="panel-header">
+        <h2>Savings Progress</h2>
+        <span>{{ goalProgress | number:'1.0-0' }}%</span>
+      </div>
+
+      <div class="progress-track large">
+        <div class="progress-fill" [style.width.%]="goalProgress"></div>
+      </div>
+
+      <div class="goal-list" *ngIf="goals.length > 0">
+        <div class="goal-row" *ngFor="let goal of goals">
+          <span>{{ goal.title }}</span>
+          <strong>{{ formatAmount(goal.currentAmount) }} / {{ formatAmount(goal.targetAmount) }}</strong>
+        </div>
+      </div>
+
+      <div class="empty-inline" *ngIf="goals.length === 0">No savings goals yet.</div>
+    </section>
+
+    <section class="glass-card chart-panel insight-panel">
+      <div class="panel-header">
+        <h2>Insight</h2>
+      </div>
+      <p>{{ insight }}</p>
+    </section>
+  </div>
+  </ng-container>
+</div>
